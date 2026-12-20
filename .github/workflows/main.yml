@@ -1,4 +1,4 @@
-name: Ucretsiz APK Uret
+name: Samsung Magaza APK Uret
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Java 17 Kur
+      - name: Java 21 Kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -35,14 +35,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: APK Dosyasini Olustur
+      - name: Imzali Release APK Olustur
         run: |
+          keytool -genkey -v -keystore release.keystore -alias cubekey -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=CubePuzzle, OU=Dev, O=Game, L=Istanbul, S=Istanbul, C=TR"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/apksigner sign --ks ../release.keystore --ks-pass pass:123456 --key-pass pass:123456 --out app-release-signed.apk app-aligned.apk
 
-      - name: APK Dosyasini Indirmeye Hazirla
+      - name: Imzali APK Dosyasini Indirmeye Hazirla
         uses: actions/upload-artifact@v4
         with:
-          name: cube-puzzle-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: samsung-store-apk
+          path: android/app-release-signed.apk

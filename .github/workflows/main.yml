@@ -23,16 +23,22 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Web Projesini Derle
+      - name: Web Projesini ve Tema Gorsellerini Derle
         run: |
           npm install
           npm run build
+          mkdir -p dist/assets
+          cp -r assets/* dist/assets/ 2>/dev/null || true
+          cp -r public/* dist/ 2>/dev/null || true
 
-      - name: Android (Capacitor) Projesine Cevir
+      - name: Android Projesine Cevir ve Ikonu Ekle
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap init "Cube Puzzle" "com.cubepuzzle.game" --web-dir=dist
           npx cap add android
+          mkdir -p assets
+          cp icon.png assets/icon.png 2>/dev/null || true
+          npx capacitor-assets generate --android || true
           npx cap sync android
 
       - name: Imzali Release APK Olustur
